@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: notesapp
       POSTGRES_USER: notesapp
-      POSTGRES_PASSWORD: notesapp_pg_pw_2024
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -24,9 +24,9 @@ services:
       DB_USER: notesapp
       NOTESAPP_KEY_B64: ${NOTESAPP_KEY_B64:?Missing NOTESAPP_KEY_B64}
       EXPORT_HMAC_KEY_B64: ${EXPORT_HMAC_KEY_B64:?Missing EXPORT_HMAC_KEY_B64}
-      POSTGRES_PASSWORD: notesapp_pg_pw_2024
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Missing JWT_SECRET}
-      SECRET_KEY: dev-session-key
+      SECRET_KEY: ${SECRET_KEY:?Missing SECRET_KEY}
     ports:
       - "8080:5000"
     depends_on:
@@ -34,9 +34,7 @@ services:
         condition: service_healthy
     # Flaw #13: the container runs as root (see Dockerfile) and mounts more than it
     # needs - the host Docker socket and the whole project tree are exposed to it.
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - .:/host
+   
 
 volumes:
   pgdata:
